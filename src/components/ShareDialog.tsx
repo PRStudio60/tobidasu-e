@@ -2,8 +2,10 @@
 
 import { useEffect, useRef, useState } from "react";
 import { recordStep } from "@/lib/client/analytics";
+import { isAppleMobile } from "@/lib/client/device";
 import { ClipCancelled, type Clip } from "@/lib/share/recordClip";
-import { CloseIcon, DownloadIcon, ShareIcon } from "./icons";
+import { CameraIcon, CloseIcon, DownloadIcon, ShareIcon } from "./icons";
+import { PictureButton } from "./PictureButton";
 
 const HASHTAG = "#ぼくのとびだす絵";
 
@@ -15,11 +17,26 @@ type State =
 interface ShareDialogProps {
   /** 紙に描いた絵の写真が残っているか。 */
   hasPhoto: boolean;
+  /** 無料分を使い切っているか。 */
+  locked: boolean;
+  onLocked: () => void;
+  onRetake: (file: File) => void;
   onMake: (withPhoto: boolean, onProgress: (ratio: number) => void, signal: AbortSignal) => Promise<Clip>;
   onClose: () => void;
 }
 
-export function ShareDialog({ hasPhoto, onMake, onClose }: ShareDialogProps) {
+/** 保存したものが、どこに入るか。 */
+function whereSaved(kind: Clip["kind"], canShare: boolean): string {
+  const word = kind === "video" ? "動画" : "画像";
+  if (isAppleMobile()) {
+    return canShare
+      ? `写真アプリに入れるには、「シェアする」から「${kind === "video" ? "ビデオ" : "画像"}を保存」を選びます。「ほぞんする」では「ファイル」アプリに入ります。`
+      : `保存した${word}は、「ファイル」アプリの「ダウンロード」に入ります。`;
+  }
+  return `保存した${word}は、「ダウンロード」フォルダに入ります。`;
+}
+
+export function ShareDialog({ hasPhoto, locked, onLocked, onRetake, onMake, onClose }: ShareDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const making = useRef<AbortController | null>(null);
   const [withPhoto, setWithPhoto] = useState(true);
@@ -83,6 +100,19 @@ export function ShareDialog({ hasPhoto, onMake, onClose }: ShareDialogProps) {
 
   const canShare = state.phase === "done" && (navigator.canShare?.({ files: [state.file] }) ?? false);
   const word = state.phase === "done" && state.clip.kind === "image" ? "がぞう" : "どうが";
+
+  const again = (
+    <PictureButton
+      camera
+      locked={locked}
+      onLocked={onLocked}
+      onPick={onRetake}
+      className="cut-button cut-gold min-h-14 flex-1 break-keep rounded-2xl px-2 text-lg"
+    >
+      <CameraIcon />
+      もう1まい つくる
+    </PictureButton>
+  );
 
   return (
     <dialog
@@ -150,11 +180,11 @@ export function ShareDialog({ hasPhoto, onMake, onClose }: ShareDialogProps) {
                 muted
                 playsInline
                 controls
-                className="mx-auto h-[42svh] rounded-2xl bg-night"
+                className="mx-auto h-[34svh] rounded-2xl bg-night"
                 aria-label="できた どうが"
               />
             ) : (
-              <img src={state.url} alt="できた がぞう" className="mx-auto h-[42svh] rounded-2xl" />
+              <img src={state.url} alt="できた がぞう" className="mx-auto h-[34svh] rounded-2xl" />
             )}
             {state.message && (
               <p role="alert" className="break-keep text-felt-dark">
@@ -177,6 +207,7 @@ export function ShareDialog({ hasPhoto, onMake, onClose }: ShareDialogProps) {
                 <DownloadIcon />
                 ほぞんする
               </a>
+              {canShare && again}
               {!canShare && (
                 <a
                   href={`https://x.com/intent/post?text=${encodeURIComponent(postText())}&url=${encodeURIComponent(window.location.origin)}`}
@@ -189,8 +220,9 @@ export function ShareDialog({ hasPhoto, onMake, onClose }: ShareDialogProps) {
                 </a>
               )}
             </div>
+            {!canShare && again}
             <p className="text-sm text-ink-soft">
-              おうちの方へ：公開する前に、名前や住所、顔などが写っていないかを確かめてください。
+              おうちの方へ：{whereSaved(state.clip.kind, canShare)}公開する前に、名前や住所、顔などが写っていないかを確かめてください。
               {!canShare && `Xには、保存した${state.clip.kind === "video" ? "動画" : "画像"}を選んで付けてください。`}
             </p>
           </>

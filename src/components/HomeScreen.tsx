@@ -7,6 +7,7 @@ import type { StageLayout } from "@/lib/dance/engine";
 import { createSampleSprite } from "@/lib/image/sampleDrawing";
 import type { PopArtItem, UsageEntitlement } from "@/lib/types";
 import { AlbumIcon, CameraIcon } from "./icons";
+import { InAppNotice } from "./InAppNotice";
 import { PictureButton } from "./PictureButton";
 import { StageCanvas, type StagePicture } from "./StageCanvas";
 import { useCompanions } from "./useCompanions";
@@ -66,6 +67,7 @@ export function HomeScreen({
       </section>
 
       <section className="relative mx-auto -mt-9 flex max-w-md flex-col items-center gap-4 px-5">
+        <InAppNotice />
         <PictureButton
           camera
           locked={locked}

@@ -343,6 +343,9 @@ export function PlayScreen({
       {sharing && (
         <ShareDialog
           hasPhoto={Boolean(work.originalDataUrl)}
+          locked={locked}
+          onLocked={onLocked}
+          onRetake={onRetake}
           onMake={makeClip}
           onClose={() => setSharing(false)}
         />
