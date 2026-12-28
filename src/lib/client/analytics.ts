@@ -6,7 +6,8 @@ export type Step =
   | "limit" // 無料分を使い切った案内を見た
   | "story" // お話を始めた
   | "share-made" // シェア用の動画か画像ができた
-  | "share-sent"; // シェア・保存・Xのどれかを押した
+  | "share-sent" // シェア・保存・Xのどれかを押した
+  | "more"; // 作者のほかのアプリを開いた
 
 /** 有料プランだけの「カスタムイベント」を使わず、無料でも見られるページの閲覧として数える。 */
 export function recordStep(step: Step): void {

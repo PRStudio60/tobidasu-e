@@ -3,9 +3,11 @@
 import { useEffect, useState } from "react";
 import { remainingFreeCount } from "@/lib/billing/entitlement";
 import { PLANS_VISIBLE } from "@/lib/billing/plans";
+import { recordStep } from "@/lib/client/analytics";
 import type { StageLayout } from "@/lib/dance/engine";
 import { createSampleSprite } from "@/lib/image/sampleDrawing";
 import type { PopArtItem, UsageEntitlement } from "@/lib/types";
+import cat from "./cat.jpg";
 import { AlbumIcon, CameraIcon } from "./icons";
 import { InAppNotice } from "./InAppNotice";
 import { PictureButton } from "./PictureButton";
@@ -122,6 +124,21 @@ export function HomeScreen({
       <p className="mx-auto mt-6 max-w-md px-5 text-sm text-snow">
         おうちの方へ：写真と作品はこの端末のブラウザの中だけに保存され、写真を外部に送ることはありません。おはなしを作るときは、名前と性格だけをサーバーに送ります。使われた回数を知るため、個人を特定しない形で閲覧数を集計しています。ブラウザのデータを消すと作品も消えます。
       </p>
+      {/* 子どもが押す大きなボタンとは離して、おうちの方向けの説明のそばに置く。一覧には怖いゲームもある */}
+      <a
+        href="https://app-lab-tau.vercel.app/?from=tobidasu-e"
+        target="_blank"
+        rel="noopener noreferrer"
+        onClick={() => recordStep("more")}
+        className="mx-auto mt-4 flex min-h-14 w-fit items-center gap-3 rounded-full bg-night py-1.5 pl-1.5 pr-5 text-sm text-snow"
+      >
+        <img src={cat.src} alt="" width={44} height={44} className="rounded-full" />
+        <span className="break-keep">
+          おうちの方へ：<b>作者のほかのアプリ</b>
+          <br />
+          怖いゲームもふくまれます
+        </span>
+      </a>
     </main>
   );
 }
